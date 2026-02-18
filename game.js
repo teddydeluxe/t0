@@ -184,24 +184,39 @@
     cumDelay += 700;
     setTimeout(() => {
       dom.bootStart.classList.remove('hidden');
-      dom.bootStart.addEventListener('click', onBootTap, { once: true });
+      dom.bootStart.addEventListener('touchstart', onBootTouch, { once: true, passive: false });
+      dom.bootStart.addEventListener('click', onBootClick, { once: true });
       document.addEventListener('keydown', onBootKey);
     }, cumDelay);
   }
 
-  function onBootTap() {
+  let _bootHandled = false;
+
+  function fireBoot() {
+    if (_bootHandled) return;
+    _bootHandled = true;
     document.removeEventListener('keydown', onBootKey);
     sfx.init();
     startGame();
   }
 
+  function onBootTouch(e) {
+    e.preventDefault();
+    dom.bootStart.removeEventListener('click', onBootClick);
+    fireBoot();
+  }
+
+  function onBootClick() {
+    dom.bootStart.removeEventListener('touchstart', onBootTouch);
+    fireBoot();
+  }
+
   function onBootKey(e) {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      dom.bootStart.removeEventListener('click', onBootTap);
-      document.removeEventListener('keydown', onBootKey);
-      sfx.init();
-      startGame();
+      dom.bootStart.removeEventListener('touchstart', onBootTouch);
+      dom.bootStart.removeEventListener('click', onBootClick);
+      fireBoot();
     }
   }
 
@@ -284,22 +299,39 @@
 
     setTimeout(() => {
       showScreen('gameover');
-      dom.goRestart.addEventListener('click', onRestartTap, { once: true });
+      _restartHandled = false;
+      dom.goRestart.addEventListener('touchstart', onRestartTouch, { once: true, passive: false });
+      dom.goRestart.addEventListener('click', onRestartClick, { once: true });
       document.addEventListener('keydown', onRestartKey);
     }, 600);
   }
 
-  function onRestartTap() {
+  let _restartHandled = false;
+
+  function fireRestart() {
+    if (_restartHandled) return;
+    _restartHandled = true;
     document.removeEventListener('keydown', onRestartKey);
     startGame();
+  }
+
+  function onRestartTouch(e) {
+    e.preventDefault();
+    dom.goRestart.removeEventListener('click', onRestartClick);
+    fireRestart();
+  }
+
+  function onRestartClick() {
+    dom.goRestart.removeEventListener('touchstart', onRestartTouch);
+    fireRestart();
   }
 
   function onRestartKey(e) {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      dom.goRestart.removeEventListener('click', onRestartTap);
-      document.removeEventListener('keydown', onRestartKey);
-      startGame();
+      dom.goRestart.removeEventListener('touchstart', onRestartTouch);
+      dom.goRestart.removeEventListener('click', onRestartClick);
+      fireRestart();
     }
   }
 
@@ -459,16 +491,36 @@
     else if (e.key === 'Enter') { inputSubmit(); e.preventDefault(); }
   }
 
-  // Keypad support
-  function onKeypadClick(e) {
-    const btn = e.target.closest('.key');
-    if (!btn) return;
+  // Keypad support — unified handler for all .key buttons
+  let _lastTouch = 0;
+
+  function handleKey(btn) {
+    if (btn.id === 'submit-btn') {
+      inputSubmit();
+      return;
+    }
     const val = btn.dataset.val;
     if (!val) return;
-
     if (val === 'del') inputBackspace();
     else if (val === 'neg') inputNegate();
     else inputDigit(val);
+  }
+
+  function onKeypadTouch(e) {
+    const btn = e.target.closest('.key');
+    if (!btn) return;
+    e.preventDefault();
+    _lastTouch = Date.now();
+    btn.classList.add('pressed');
+    setTimeout(() => btn.classList.remove('pressed'), 120);
+    handleKey(btn);
+  }
+
+  function onKeypadClick(e) {
+    if (Date.now() - _lastTouch < 500) return;
+    const btn = e.target.closest('.key');
+    if (!btn) return;
+    handleKey(btn);
   }
 
   // ═══════════════════════════════════════════════════
@@ -621,14 +673,12 @@
   function init() {
     cacheDom();
 
-    dom.keypad.querySelector('.keypad-grid').addEventListener('click', onKeypadClick);
-    dom.submitBtn.addEventListener('click', () => inputSubmit());
-    document.addEventListener('keydown', onKeyDown);
+    // touchstart for mobile: fires instantly, prevents double-tap zoom
+    dom.keypad.addEventListener('touchstart', onKeypadTouch, { passive: false });
+    // click fallback for desktop mouse
+    dom.keypad.addEventListener('click', onKeypadClick);
 
-    // Prevent double-tap zoom on iOS
-    document.addEventListener('touchend', (e) => {
-      if (e.target.closest('.key')) e.preventDefault();
-    }, { passive: false });
+    document.addEventListener('keydown', onKeyDown);
 
     runBoot();
   }
