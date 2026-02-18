@@ -1,0 +1,541 @@
+/* ═══════════════════════════════════════════════════
+   TRACE: 0 — Terminal Hacker Aesthetic
+   Mobile-first · Matrix-inspired
+   ═══════════════════════════════════════════════════ */
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --green: #00ff41;
+  --green-mid: #00cc33;
+  --green-dim: #00882a;
+  --green-dark: #003b00;
+  --green-bg: rgba(0, 255, 65, 0.05);
+  --green-glow: rgba(0, 255, 65, 0.35);
+  --red: #ff0040;
+  --red-dim: #aa0030;
+  --orange: #ff8800;
+  --yellow: #ffdd00;
+  --bg: #0a0a0a;
+  --bg-raised: #0f0f0f;
+  --font: 'Courier New', 'Lucida Console', Monaco, monospace;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--green);
+  font-family: var(--font);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+/* ── Layout ────────────────────────────────────── */
+
+#screen {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.screen-layer {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+}
+
+.screen-layer.active {
+  display: flex;
+}
+
+.hidden { display: none !important; }
+
+/* ── BOOT SCREEN ───────────────────────────────── */
+
+#boot {
+  padding: 24px 20px;
+  justify-content: flex-end;
+}
+
+#boot-log {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  padding-bottom: 24px;
+}
+
+.boot-line {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--green);
+  text-shadow: 0 0 4px var(--green-glow);
+  opacity: 0;
+  animation: bootFadeIn 0.25s forwards;
+  white-space: pre;
+}
+
+.boot-line.warn {
+  color: var(--orange);
+  text-shadow: 0 0 6px rgba(255, 136, 0, 0.4);
+}
+
+.boot-line.em {
+  color: #fff;
+  text-shadow: 0 0 6px var(--green-glow);
+}
+
+@keyframes bootFadeIn {
+  to { opacity: 1; }
+}
+
+#boot-start {
+  text-align: center;
+  font-size: 1rem;
+  padding: 28px 0;
+  color: var(--green);
+  text-shadow: 0 0 8px var(--green-glow);
+  letter-spacing: 2px;
+}
+
+/* ── HUD ───────────────────────────────────────── */
+
+#hud {
+  flex-shrink: 0;
+  padding: 10px 14px 8px;
+  border-bottom: 1px solid var(--green-dark);
+  background: var(--bg);
+}
+
+#trace-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.hud-label {
+  font-size: 0.72rem;
+  color: var(--green-dim);
+  letter-spacing: 2px;
+  flex-shrink: 0;
+}
+
+#trace-bar {
+  flex: 1;
+  height: 10px;
+  background: var(--green-bg);
+  border: 1px solid var(--green-dark);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+#trace-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--green);
+  transition: width 0.4s ease, background-color 0.6s;
+}
+
+#trace-val {
+  font-size: 0.85rem;
+  min-width: 24px;
+  text-align: right;
+  font-weight: bold;
+  text-shadow: 0 0 4px var(--green-glow);
+}
+
+#stats-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--green-dim);
+  letter-spacing: 1.5px;
+}
+
+/* ── LOCKS AREA ────────────────────────────────── */
+
+#locks-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 14px;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.06);
+  animation: lockIn 0.3s ease-out;
+}
+
+.lock-marker {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: var(--green-dim);
+  width: 14px;
+  text-align: center;
+}
+
+.lock-id {
+  flex-shrink: 0;
+  font-size: 0.65rem;
+  color: var(--green-dark);
+  min-width: 26px;
+  letter-spacing: 1px;
+}
+
+.lock-expr {
+  font-size: 1.15rem;
+  letter-spacing: 1.5px;
+  text-shadow: 0 0 4px var(--green-glow);
+}
+
+.lock-status {
+  font-size: 0.9rem;
+  color: var(--green);
+  text-shadow: 0 0 8px var(--green-glow);
+  letter-spacing: 1px;
+}
+
+/* Oldest lock highlight */
+.lock.oldest .lock-marker { color: var(--green); }
+.lock.oldest .lock-expr {
+  color: #fff;
+  text-shadow: 0 0 6px var(--green-glow), 0 0 14px rgba(0, 255, 65, 0.2);
+}
+.lock.oldest {
+  border-left: 2px solid var(--green);
+  padding-left: 8px;
+  margin-left: -10px;
+  animation: lockIn 0.3s ease-out, lockPulse 2s ease-in-out 0.3s infinite;
+}
+
+@keyframes lockPulse {
+  0%, 100% { border-left-color: var(--green); }
+  50% { border-left-color: var(--green-dim); }
+}
+
+/* Lock animations */
+@keyframes lockIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.lock.clearing {
+  animation: lockClear 0.45s ease-in forwards;
+  pointer-events: none;
+}
+
+@keyframes lockClear {
+  0%   { opacity: 1; color: #fff; text-shadow: 0 0 15px #fff; }
+  60%  { opacity: 0.8; transform: translateX(10px); }
+  100% { opacity: 0; transform: translateX(30px); max-height: 0; padding: 0; margin: 0; overflow: hidden; }
+}
+
+/* ── SYSTEM MESSAGE ────────────────────────────── */
+
+#sys-msg {
+  flex-shrink: 0;
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--green-dim);
+  letter-spacing: 1.5px;
+  padding: 0 14px;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height 0.3s, opacity 0.3s, padding 0.3s;
+}
+
+#sys-msg.visible {
+  max-height: 40px;
+  padding: 6px 14px;
+  opacity: 1;
+}
+
+#sys-msg.level-msg {
+  color: var(--green);
+  font-size: 0.82rem;
+  letter-spacing: 3px;
+  text-shadow: 0 0 8px var(--green-glow);
+  max-height: 50px;
+}
+
+/* ── INPUT ROW ─────────────────────────────────── */
+
+#input-row {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  border-top: 1px solid var(--green-dark);
+  background: rgba(0, 0, 0, 0.6);
+  min-height: 46px;
+  font-size: 1.3rem;
+}
+
+#input-row .prompt {
+  color: var(--green-dim);
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+#input-val {
+  letter-spacing: 2px;
+  text-shadow: 0 0 4px var(--green-glow);
+  min-width: 0;
+}
+
+.cursor {
+  color: var(--green);
+  margin-left: 1px;
+}
+
+#input-row.error {
+  animation: inputShake 0.3s;
+}
+
+#input-row.error .prompt,
+#input-row.error #input-val {
+  color: var(--red);
+  text-shadow: 0 0 6px rgba(255, 0, 64, 0.4);
+}
+
+@keyframes inputShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+
+/* ── KEYPAD ────────────────────────────────────── */
+
+#keypad {
+  flex-shrink: 0;
+  padding: 5px 8px;
+  background: rgba(0, 8, 0, 0.95);
+  border-top: 1px solid var(--green-dark);
+}
+
+.keypad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.key {
+  font-family: var(--font);
+  font-size: 1.25rem;
+  color: var(--green);
+  background: var(--green-bg);
+  border: 1px solid var(--green-dark);
+  border-radius: 4px;
+  padding: 13px 0;
+  cursor: pointer;
+  transition: background 0.08s, transform 0.08s;
+  -webkit-tap-highlight-color: transparent;
+  text-shadow: 0 0 4px var(--green-glow);
+  outline: none;
+}
+
+.key:active, .key.pressed {
+  background: rgba(0, 255, 65, 0.18);
+  transform: scale(0.94);
+  text-shadow: 0 0 10px var(--green-glow);
+}
+
+.key.fn {
+  font-size: 1.1rem;
+  color: var(--green-dim);
+}
+
+.key.submit {
+  grid-column: 1 / -1;
+  background: rgba(0, 255, 65, 0.07);
+  border-color: var(--green-dim);
+  font-size: 0.95rem;
+  padding: 12px 0;
+  letter-spacing: 4px;
+  margin-top: 5px;
+}
+
+.key.submit:active {
+  background: rgba(0, 255, 65, 0.22);
+  border-color: var(--green);
+}
+
+/* ── GAME OVER ─────────────────────────────────── */
+
+#gameover {
+  justify-content: center;
+  align-items: center;
+  padding: 40px 24px;
+  gap: 16px;
+  background: var(--bg);
+}
+
+#go-glitch {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    rgba(255, 0, 64, 0.03) 3px,
+    rgba(255, 0, 64, 0.03) 6px
+  );
+  animation: goGlitch 0.15s infinite;
+  pointer-events: none;
+}
+
+@keyframes goGlitch {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(2px); }
+}
+
+#go-title {
+  font-size: 1.3rem;
+  color: var(--red);
+  text-shadow: 0 0 10px var(--red), 0 0 30px rgba(255, 0, 64, 0.25);
+  letter-spacing: 4px;
+  text-align: center;
+  z-index: 1;
+}
+
+#go-subtitle {
+  font-size: 0.78rem;
+  color: var(--red-dim);
+  letter-spacing: 2px;
+  text-align: center;
+  z-index: 1;
+}
+
+#go-stats {
+  font-size: 0.82rem;
+  line-height: 2.2;
+  text-align: center;
+  color: var(--green-dim);
+  z-index: 1;
+  margin: 16px 0;
+}
+
+#go-stats span {
+  color: var(--green);
+  text-shadow: 0 0 4px var(--green-glow);
+}
+
+#go-restart {
+  font-size: 0.88rem;
+  color: var(--green-dim);
+  text-align: center;
+  padding: 28px 0;
+  text-shadow: 0 0 4px var(--green-glow);
+  letter-spacing: 2px;
+  z-index: 1;
+}
+
+/* ── OVERLAYS ──────────────────────────────────── */
+
+#scanlines {
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.04) 2px,
+    rgba(0, 0, 0, 0.04) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+#danger-overlay {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 30%, rgba(255, 0, 0, 0.12));
+  opacity: 0;
+  pointer-events: none;
+  z-index: 50;
+  transition: opacity 0.6s;
+}
+
+#flash-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 200;
+  opacity: 0;
+  transition: opacity 0.08s;
+}
+
+/* ── BLINK ─────────────────────────────────────── */
+
+.blink {
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* ── SCROLLBAR ─────────────────────────────────── */
+
+#locks-area::-webkit-scrollbar {
+  width: 3px;
+}
+
+#locks-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#locks-area::-webkit-scrollbar-thumb {
+  background: var(--green-dark);
+  border-radius: 2px;
+}
+
+/* ── SAFE AREA (notch) ─────────────────────────── */
+
+@supports (padding: env(safe-area-inset-bottom)) {
+  #keypad {
+    padding-bottom: calc(5px + env(safe-area-inset-bottom));
+  }
+  #hud {
+    padding-top: calc(10px + env(safe-area-inset-top));
+  }
+}
+
+/* ── RESPONSIVE ────────────────────────────────── */
+
+@media (min-height: 700px) {
+  .lock { padding: 11px 0; }
+  .lock-expr { font-size: 1.25rem; }
+  .key { padding: 16px 0; font-size: 1.3rem; }
+}
+
+@media (min-height: 800px) {
+  .key { padding: 18px 0; }
+  #input-row { padding: 12px 14px; min-height: 50px; }
+}
+
+@media (min-width: 500px) {
+  #game, #boot, #gameover {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+}
